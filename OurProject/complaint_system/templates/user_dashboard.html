@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2>Your Complaints</h2>
+<a href="{% url 'submit_complaint' %}" class="btn btn-success mb-3">Submit New Complaint</a>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for complaint in complaints %}
+            <tr>
+                <td><a href="{% url 'complaint_detail' complaint.pk %}">{{ complaint.title }}</a></td>
+                <td>{{ complaint.category }}</td>
+                <td><span class="badge bg-{% if complaint.status == 'Pending' %}warning {% elif complaint.status == 'In Progress' %}info {% else %}success {% endif %}">{{ complaint.status }}</span></td>
+                <td>{{ complaint.created_at|date:"M d, Y" }}</td>
+                <td>
+                    {% if complaint.status == 'Pending' %}
+                        <a href="{% url 'edit_complaint' complaint.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{% url 'delete_complaint' complaint.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No complaints submitted yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}
